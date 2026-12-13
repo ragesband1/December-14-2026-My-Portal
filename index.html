@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Portal</title>
+<meta name="claude:search" content="A GitHub-style personal portal to publish projects with photos, videos, HTML and code, timestamped saved history, password-protected delete and recycle, a link playlist notepad, sound effects, music and voice.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#070b18;--panel:#0e1530;--line:#22305a;--txt:#e8ecff;--mut:#8d98c9;--acc:#7c5cff;--acc2:#00e5ff;--ok:#3ddc97;--bad:#ff5c7a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+#stars{position:fixed;inset:0;z-index:-1}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:100}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(7,11,24,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px}
+.brand span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+.btn{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px);border-color:var(--acc2)}
+.btn.primary{background:linear-gradient(90deg,var(--acc),#4f8cff);border:0}
+.btn.danger{border-color:#4a2030;color:#ffb3c1}
+.btn.ghost{background:transparent}
+.btn.on{border-color:var(--ok);color:var(--ok)}
+.btn:disabled{opacity:.5;cursor:wait}
+main{padding:20px 18px 60px;max-width:1100px;margin:auto}
+.hero{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:14px}
+h1{font-size:clamp(22px,4vw,30px);margin:0}
+.sub,.stamp,small{color:var(--mut)}
+.clock{font-variant-numeric:tabular-nums;color:var(--acc2)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:linear-gradient(160deg,#121c3e,var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px;transition:transform .15s,box-shadow .2s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card:hover{box-shadow:0 14px 40px rgba(124,92,255,.25)}
+.card h3{margin:6px 0 4px;font-size:17px;word-break:break-word}
+.card p{margin:0 0 8px;color:var(--mut);word-break:break-word}
+.card.locked{filter:grayscale(.6);opacity:.85}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ico{font-size:26px}
+.empty{color:var(--mut);grid-column:1/-1;text-align:center;padding:40px 0}
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(3,5,12,.72);backdrop-filter:blur(6px)}
+.modal.show{display:grid}
+.box{position:relative;width:min(660px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotateX(25deg);opacity:0}to{transform:none;opacity:1}}
+.box h2{margin:0 0 12px;font-size:20px;padding-right:40px}
+.box h4{margin:12px 0 6px}
+.xbtn{position:absolute;top:12px;right:12px}
+label{display:block;margin-bottom:10px;color:var(--mut)}
+input,textarea{width:100%;margin-top:4px;background:#0a1028;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit}
+textarea{resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--acc2)}
+.err{color:var(--bad);min-height:1.2em}
+input.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.bar{height:4px;background:#1a2550;border-radius:4px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .6s}
+.links a{display:block;color:var(--acc2);margin:4px 0;word-break:break-all}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.fbtn{background:#0a1028;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+#viewer{margin-top:10px}
+#viewer img,#viewer video{max-width:100%;border-radius:12px}
+#viewer iframe{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#viewer pre{background:#060a18;padding:12px;border-radius:12px;overflow:auto;max-height:340px;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.linkbox{display:flex;gap:8px}
+.linkbox input{flex:1;margin-top:0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(140px);background:var(--panel);border:1px solid var(--acc2);padding:10px 16px;border-radius:12px;transition:transform .35s;z-index:200;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (max-width:560px){.hero{align-items:start}.linkbox{flex-direction:column}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="fx"></canvas>
+<header>
+  <div class="brand"><span>⚡ My</span> Portal</div>
+  <nav>
+    <button class="btn primary" id="bUp">＋ Publish</button>
+    <button class="btn on" id="bSaved">📚 Saved History</button>
+    <button class="btn" id="bTrash">♻️ Delete History</button>
+    <button class="btn" id="bList">📝 Playlist</button>
+    <button class="btn ghost on" id="bSnd" title="Sound effects">🔊</button>
+    <button class="btn ghost" id="bMus" title="Music">🎵</button>
+    <button class="btn ghost" id="bVoi" title="AI voice">🗣️</button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div><h1 id="head">Saved History</h1><div class="sub">Everything you publish is saved in this browser with a timestamp.</div></div>
+    <div class="clock" id="clk"></div>
+  </div>
+  <div class="grid" id="list"></div>
+</main>
+<div class="modal" id="modal"><div class="box" id="box"><button class="btn ghost xbtn" id="mx" aria-label="Close">✕</button><h2 id="mt"></h2><div id="mb"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='cgp_v2', OLD=atob('Y29kZWdlYXNfcG9ydGFsX3Yx'), SALT='4f733eea11941236412369b28445a7a1', HASH='c511bbbf8a1ed3cb0bf44285773b7d7394f21a904c9168c969266d75f476126e';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https?:\/\//i.test(u)?u:'#';
+const fmt=d=>new Date(d).toLocaleString(undefined,{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const fx=$('#fx'), st=$('#stars'), fc=fx.getContext('2d'), sc=st.getContext('2d');
+const modal=$('#modal'), box=$('#box'), mt=$('#mt'), mb=$('#mb');
+let DB={saved:[],trash:[],extra:[]}, mode='saved', P=[], S=[], live=null, hideT=null, closing=false, tT=null;
+try{ Object.assign(DB, JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD))||{}); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); localStorage.removeItem(OLD); return true; }catch(e){ toast('⚠️ Storage full. Use smaller files.'); return false; } }
+
+/* ---------- sound, music, voice ---------- */
+let AC=null, sndOn=true, musOn=false, voiOn=true, armed=false, mT=null, mS=0;
+const actx=()=>{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; };
+function tone(f,d,type='sine',v=.12,t=0){ const c=actx(), o=c.createOscillator(), g=c.createGain(), t0=c.currentTime+t; o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t0); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g).connect(c.destination); o.start(t0); o.stop(t0+d+.05); }
+function boom(){ const c=actx(), n=Math.floor(c.sampleRate*.7), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2); const s=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain(); s.buffer=b; f.type='lowpass'; f.frequency.value=800; g.gain.value=.6; s.connect(f).connect(g).connect(c.destination); s.start(); }
+const SFX={
+  click:()=>{ if(sndOn) tone(880,.05,'square',.04); },
+  tick:()=>{ if(sndOn&&armed) tone(1500,.025,'sine',.012); },
+  ok:()=>{ if(!sndOn) return; tone(523,.12,'triangle'); tone(784,.2,'triangle',.12,.1); },
+  err:()=>{ if(!sndOn) return; tone(220,.25,'sawtooth',.1); tone(165,.3,'sawtooth',.1,.15); },
+  boom:()=>{ if(sndOn) boom(); }
+};
+const SCALE=[262,294,330,392,440,523,440,392,330,294];
+function music(on){ musOn=on; clearInterval(mT); if(on) mT=setInterval(()=>{ const f=SCALE[mS++%SCALE.length]; tone(f,.45,'triangle',.05); if(mS%4===0) tone(f/2,1.4,'sine',.035); },320); }
+function say(t){ if(!voiOn||!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(t), vs=speechSynthesis.getVoices(); u.voice=vs.find(v=>/fil|tl/i.test(v.lang))||vs.find(v=>/en/i.test(v.lang))||null; u.pitch=1.15; u.rate=1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- canvas: stars, mouse trail, fireworks ---------- */
+function size(){ for(const c of [fx,st]){ c.width=innerWidth; c.height=innerHeight; } S=Array.from({length:150},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:Math.random()*.9+.2})); }
+addEventListener('resize',size);
+function burst(x,y){ SFX.boom(); for(let i=0;i<80;i++){ const a=Math.random()*6.283, s=Math.random()*5+1.5; P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,d:.014+Math.random()*.01,g:.06,h:Math.random()*360,r:2.4}); } }
+function frame(){
+  sc.clearRect(0,0,innerWidth,innerHeight);
+  for(const s of S){ s.y+=s.z*.25; if(s.y>innerHeight) s.y=0; sc.fillStyle=`rgba(190,210,255,${(.25+s.z*.6).toFixed(2)})`; sc.fillRect(s.x,s.y,s.z*1.8,s.z*1.8); }
+  fc.clearRect(0,0,innerWidth,innerHeight);
+  P=P.filter(p=>p.l>0);
+  for(const p of P){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.vx*=.985; p.vy*=.985; p.l-=p.d; fc.globalAlpha=Math.max(0,p.l); fc.fillStyle=`hsl(${p.h},100%,65%)`; fc.beginPath(); fc.arc(p.x,p.y,p.r,0,6.283); fc.fill(); }
+  fc.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+let lastTick=0;
+addEventListener('pointermove',e=>{
+  if(P.length<700) for(let i=0;i<2;i++) P.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2,l:1,d:.04,g:0,h:190+Math.random()*90,r:1.6});
+  const n=performance.now(); if(n-lastTick>140){ SFX.tick(); lastTick=n; }
+});
+addEventListener('pointerdown',()=>{ armed=true; actx(); },{once:true});
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('button')) SFX.click(); });
+document.addEventListener('pointermove',e=>{
+  const c=e.target.closest&&e.target.closest('.card'); if(!c) return;
+  const r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+  c.style.transform=`perspective(800px) rotateX(${(-y*9).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`;
+});
+document.addEventListener('pointerout',e=>{ const c=e.target.closest&&e.target.closest('.card'); if(c&&!c.contains(e.relatedTarget)) c.style.transform=''; });
+
+/* ---------- modal ---------- */
+function openModal(title,html){
+  clearTimeout(hideT); closing=false; box.style.cssText=''; mt.textContent=title; mb.innerHTML=html; modal.classList.add('show');
+  clearInterval(live); live=setInterval(()=>document.querySelectorAll('[data-now]').forEach(el=>el.textContent=fmt(new Date())),1000);
+}
+function closeModal(e){
+  if(!modal.classList.contains('show')||closing) return;
+  const r=box.getBoundingClientRect(), xy=e&&typeof e.clientX==='number';
+  burst(xy?e.clientX:r.left+r.width/2, xy?e.clientY:r.top+r.height/2);
+  closing=true; clearInterval(live);
+  box.style.transition='transform .22s ease,opacity .22s ease'; box.style.transform='scale(.85)'; box.style.opacity='0';
+  hideT=setTimeout(()=>{ modal.classList.remove('show'); box.style.cssText=''; closing=false; },230);
+}
+$('#mx').onclick=closeModal;
+modal.addEventListener('click',e=>{ if(e.target===modal) closeModal(e); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ---------- rendering ---------- */
+const cur=()=>mode==='saved'?DB.saved:DB.trash;
+function card(r){
+  const lk=mode==='trash';
+  return `<article class="card ${lk?'locked':''}" data-id="${esc(r.id)}"><div class="ico">${lk?'🔒':'📦'}</div><h3>${esc(r.title)}</h3><p>${esc(r.desc||'No description')}</p><small>🕒 ${fmt(r.ts)}</small><br><small>📎 ${r.files.length} file(s) · 🌐 ${r.links.length} link(s)</small><div class="row">${lk?'<button class="btn" data-a="retrieve">♻️ Retrieve</button>':'<button class="btn" data-a="open">👁️ View</button><button class="btn" data-a="copy">🔗 Copy link</button><button class="btn danger" data-a="del">🗑️ Delete</button>'}</div></article>`;
+}
+function render(){
+  $('#head').textContent = mode==='saved' ? 'Saved History' : '♻️ Delete History (locked)';
+  $('#bSaved').classList.toggle('on',mode==='saved'); $('#bTrash').classList.toggle('on',mode==='trash');
+  const L=cur();
+  $('#list').innerHTML = L.length ? L.map(card).join('') : `<div class="empty">${mode==='saved'?'No repositories yet. Tap ＋ Publish.':'Delete History is empty.'}</div>`;
+}
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b){ if(e.target.closest('.card')&&mode==='trash'){ SFX.err(); toast('🔒 Locked. Retrieve muna gamit ang password.'); } return; }
+  const c=b.closest('.card'); const r=cur().find(x=>x.id===c.dataset.id); if(!r) return;
+  const a=b.dataset.a;
+  if(a==='open') viewRepo(r);
+  if(a==='copy') copyText(r.url,'🔗 Link copied!');
+  if(a==='del') askPw('Delete',()=>move(r.id,'saved','trash','🗑️ Moved to Delete History. Retrieve anytime.','Moved to Delete History'));
+  if(a==='retrieve') askPw('Retrieve',()=>move(r.id,'trash','saved','♻️ Retrieved to Saved History.','Retrieved'));
+});
+function move(id,from,to,msg,voice){
+  const i=DB[from].findIndex(x=>x.id===id); if(i<0) return;
+  const [r]=DB[from].splice(i,1); DB[to].unshift(r);
+  if(!save()){ DB[to].shift(); DB[from].splice(i,0,r); return; }
+  render(); SFX.ok(); say(voice); toast(msg);
+}
+async function copyText(t,msg){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const i=document.createElement('textarea'); i.value=t; document.body.appendChild(i); i.select(); try{ document.execCommand('copy'); }catch(_){} i.remove(); }
+  SFX.ok(); toast(msg||'📋 Copied!');
+}
+
+/* ---------- password (salted PBKDF2 hash, no plain text in source) ---------- */
+const hx=h=>Uint8Array.from(h.match(/../g),b=>parseInt(b,16));
+async function checkPw(p){
+  try{
+    const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:hx(SALT),iterations:310000,hash:'SHA-256'},k,256);
+    return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')===HASH;
+  }catch(e){ return false; }
+}
+function askPw(action,cb){
+  openModal('🔐 '+action+': Password required',`<p class="sub">Enter the password to ${action.toLowerCase()}.</p><input id="pw" type="password" autocomplete="off" placeholder="Password"><p class="err" id="pe"></p><div class="row"><button class="btn primary" id="po">✔ Confirm</button><button class="btn" id="pn">Cancel</button></div>`);
+  const inp=$('#pw'); setTimeout(()=>inp.focus(),50);
+  const go=async e=>{
+    if(await checkPw(inp.value)){ SFX.ok(); say('Password correct'); closeModal(e); cb(); }
+    else { $('#pe').textContent='❌ Wrong password. Hindi nabago ang data.'; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); SFX.err(); say('Wrong password'); }
+  };
+  $('#po').onclick=go;
+  inp.onkeydown=e=>{ if(e.key==='Enter') go(e); };
+  $('#pn').onclick=closeModal;
+}
+
+/* ---------- files ---------- */
+function kindOf(f){
+  const n=f.name.toLowerCase();
+  if(f.type.startsWith('image/')) return 'image';
+  if(f.type.startsWith('video/')) return 'video';
+  if(f.type.startsWith('audio/')) return 'audio';
+  if(/\.html?$/.test(n)) return 'html';
+  if(/\.(txt|md|css|js|jsx|ts|tsx|json|py|java|cpp|c|h|php|xml|svg|csv|sql|sh|ya?ml|go|rs|rb|kt|swift)$/.test(n)||f.type.startsWith('text/')) return 'code';
+  return 'file';
+}
+function readFile(f){
+  return new Promise(res=>{
+    const kind=kindOf(f), txt=kind==='html'||kind==='code', r=new FileReader();
+    r.onload=()=>res({name:f.name,kind,type:f.type,data:r.result});
+    r.onerror=()=>res(null);
+    txt?r.readAsText(f):r.readAsDataURL(f);
+  });
+}
+function showFile(f){
+  let h='';
+  if(f.kind==='image') h=`<img src="${esc(f.data)}" alt="">`;
+  else if(f.kind==='video') h=`<video src="${esc(f.data)}" controls></video>`;
+  else if(f.kind==='audio') h=`<audio src="${esc(f.data)}" controls></audio>`;
+  else if(f.kind==='html') h=`<iframe sandbox="allow-scripts" srcdoc="${esc(f.data)}"></iframe>`;
+  else if(f.kind==='code') h=`<pre>${esc(f.data)}</pre>`;
+  else h=`<a class="btn primary" href="${esc(f.data)}" download="${esc(f.name)}">⬇️ Download ${esc(f.name)}</a>`;
+  $('#viewer').innerHTML=`<h4>${esc(f.name)}</h4>${h}`; SFX.click();
+}
+
+/* ---------- views ---------- */
+function viewRepo(r){
+  openModal('📦 '+r.title,`<p class="sub">${esc(r.desc||'')}</p>
+  <p class="stamp">🕒 Created: <b>${fmt(r.ts)}</b></p><p class="stamp">⏱️ Live: <b data-now>${fmt(new Date())}</b></p>
+  <div class="linkbox"><input readonly value="${esc(r.url)}"><button class="btn primary" id="cp">📋 Copy</button></div>
+  <div class="links">${r.links.map(l=>`<a href="${esc(safe(l.url))}" target="_blank" rel="noopener">🌐 ${esc(l.name)} — ${esc(l.url)}</a>`).join('')}</div>
+  <div class="files">${r.files.map((f,i)=>`<button class="fbtn" data-i="${i}">${({image:'🖼️',video:'🎬',audio:'🎵',html:'🌍',code:'💻',file:'📄'})[f.kind]} ${esc(f.name)}</button>`).join('')||'<span class="sub">No uploaded files.</span>'}</div>
+  <div id="viewer"></div>
+  <div class="row"><button class="btn" id="dn">Done</button></div>`);
+  mb.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>showFile(r.files[b.dataset.i]));
+  $('#cp').onclick=()=>copyText(r.url);
+  $('#dn').onclick=closeModal;
+}
+function historyDialog(r){
+  openModal('🧾 Repository history',`<h3 style="margin:0 0 6px">${esc(r.title)}</h3>
+  <p class="stamp">🕒 Published: <b>${fmt(r.ts)}</b></p>
+  <p class="stamp">⏱️ Live now: <b data-now>${fmt(new Date())}</b></p>
+  <p class="sub">✅ Saved permanently in this browser. Your link is ready to share.</p>
+  <div class="linkbox"><input readonly value="${esc(r.url)}"><button class="btn primary" id="hc">📋 Copy</button></div>
+  <div class="row"><button class="btn" id="hv">👁️ View</button><button class="btn" id="hd">Done</button></div>`);
+  $('#hc').onclick=()=>copyText(r.url,'🔗 Link copied!');
+  $('#hv').onclick=()=>viewRepo(r);
+  $('#hd').onclick=closeModal;
+}
+function openUpload(){
+  openModal('＋ Publish a new repository',`<label>Title *<input id="uT" maxlength="80" placeholder="e.g. My Portfolio"></label>
+  <label>Description<textarea id="uD" rows="2" placeholder="Short description"></textarea></label>
+  <label>Files: photos, videos, HTML, code, anything (max 2.5MB each)<input id="uF" type="file" multiple></label>
+  <label>External links, one per line: <i>Name | https://…</i><textarea id="uL" rows="3" placeholder="GitHub | https://github.com/username"></textarea></label>
+  <div class="bar"><i id="ub"></i></div><p class="err" id="ue"></p>
+  <div class="row"><button class="btn primary" id="ug">🚀 Publish</button><button class="btn" id="un">Cancel</button></div>`);
+  $('#un').onclick=closeModal;
+  $('#ug').onclick=publish;
+}
+async function publish(){
+  const t=$('#uT').value.trim(), ue=$('#ue'), btn=$('#ug');
+  if(!t){ ue.textContent='⚠️ Title is required.'; SFX.err(); say('Title is required'); return; }
+  btn.disabled=true; btn.textContent='Publishing…'; $('#ub').style.width='40%';
+  const files=[], skipped=[];
+  for(const f of $('#uF').files){
+    if(f.size>2.5e6){ skipped.push(f.name); continue; }
+    const x=await readFile(f); if(x) files.push(x);
+  }
+  $('#ub').style.width='75%';
+  const links=$('#uL').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{
+    const p=s.split('|'), url=(p.length>1?p[1]:p[0]).trim(), name=(p.length>1?p[0]:url).trim();
+    return {name:name||url,url:safe(url)};
+  }).filter(l=>l.url!=='#');
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const rec={id,title:t,desc:$('#uD').value.trim(),ts:Date.now(),files,links,url:location.href.split('#')[0]+'#r-'+id};
+  DB.saved.unshift(rec);
+  if(!save()){ DB.saved.shift(); btn.disabled=false; btn.textContent='🚀 Publish'; return; }
+  $('#ub').style.width='100%';
+  mode='saved'; render(); SFX.ok(); say('Published successfully. Your link is ready.');
+  if(skipped.length) toast('Skipped (too big): '+skipped.join(', '));
+  historyDialog(rec);
+}
+function openPlaylist(){
+  const items=[
+    ...DB.saved.map(r=>[r.title+' (saved)',r.url]),
+    ...DB.trash.map(r=>[r.title+' (delete history)',r.url]),
+    ...DB.saved.concat(DB.trash).flatMap(r=>r.links.map(l=>[l.name,l.url])),
+    ...DB.extra.map(l=>[l.name,l.url])
+  ];
+  const txt=items.map(([n,u],i)=>`${i+1}. ${n} — ${u}`).join('\n')||'Wala pang laman. / Nothing here yet.';
+  openModal('📝 Playlist Notepad',`<p class="sub">Lahat ng links mo, isa-isa. Total: ${items.length}</p>
+  <textarea rows="12" readonly>${esc(txt)}</textarea>
+  <div class="row"><button class="btn primary" id="pa">📋 Copy all</button></div>
+  <label style="margin-top:12px">Add external link (GitHub, etc.)</label>
+  <div class="linkbox"><input id="pn2" placeholder="Name"><input id="pu" placeholder="https://..."></div>
+  <div class="row"><button class="btn" id="pb">＋ Add to playlist</button><button class="btn" id="pc">Close</button></div>`);
+  $('#pa').onclick=()=>copyText(txt,'📋 All links copied!');
+  $('#pb').onclick=()=>{
+    const n=$('#pn2').value.trim()||'Link', u=$('#pu').value.trim();
+    if(!/^https?:\/\//i.test(u)){ SFX.err(); say('Invalid link'); toast('⚠️ Use a full link starting with https://'); return; }
+    DB.extra.push({name:n,url:u}); save(); SFX.ok(); say('Link added'); openPlaylist();
+  };
+  $('#pc').onclick=closeModal;
+}
+
+/* ---------- header ---------- */
+$('#bUp').onclick=openUpload;
+$('#bSaved').onclick=()=>{ mode='saved'; render(); };
+$('#bTrash').onclick=()=>{ mode='trash'; render(); toast('🔒 Delete History is locked. Password needed to retrieve.'); };
+$('#bList').onclick=openPlaylist;
+$('#bSnd').onclick=()=>{ sndOn=!sndOn; $('#bSnd').textContent=sndOn?'🔊':'🔇'; $('#bSnd').classList.toggle('on',sndOn); if(sndOn) SFX.ok(); toast('Sound effects '+(sndOn?'ON':'OFF')); };
+$('#bMus').onclick=()=>{ musOn=!musOn; music(musOn); $('#bMus').classList.toggle('on',musOn); toast('Music '+(musOn?'playing 🎵':'stopped')); };
+$('#bVoi').onclick=()=>{ voiOn=!voiOn; $('#bVoi').classList.toggle('on',voiOn); toast('AI voice '+(voiOn?'ON':'OFF')); if(voiOn) say('Welcome to CodeGeas Portal'); };
+
+/* ---------- init ---------- */
+if(location.hash.startsWith('#r-')){
+  const id=location.hash.slice(3), s=DB.saved.find(x=>x.id===id), t=DB.trash.find(x=>x.id===id);
+  if(t) mode='trash';
+  if(s) setTimeout(()=>viewRepo(s),400);
+}
+size(); render(); frame();
+const tick=()=>{ $('#clk').textContent='🕒 '+fmt(new Date()); };
+tick(); setInterval(tick,1000);
+</script>
+</body>
+</html>
